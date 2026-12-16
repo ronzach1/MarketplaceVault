@@ -1,6 +1,7 @@
 # MarketplaceVault
 
 [![CI](https://github.com/ronzach1/MarketplaceVault/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/ronzach1/MarketplaceVault/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 When two marketplaces list the same digital key, both can advertise it as available and try to sell it at once. MarketplaceVault puts both checkout paths behind one encrypted inventory pool. Each reservation claims stock in a single SQLite transaction, so only one checkout can reserve the last key.
 
@@ -68,4 +69,6 @@ flowchart LR
 
 For development, install `requirements-test.txt` in the virtual environment and run `python -m pytest` with that environment’s interpreter. The repository contains the Python package in `marketplace_vault/`, regression tests in `tests/`, sample data in `examples/`, and the Windows launcher in `windows/`.
 
-The candidate is a single-machine synthetic demonstration. Licensing and publication approval are pending.
+## License
+
+See the [MIT License](LICENSE).
