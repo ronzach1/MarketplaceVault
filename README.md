@@ -1,6 +1,10 @@
 # MarketplaceVault
 
-MarketplaceVault is a local inventory vault for digital keys shared across two simulated marketplaces. Both checkout paths use the same encrypted SQLite inventory. The demo exercises a real allocation race, reservation recovery, fulfillment, and stock reconciliation with synthetic data.
+[![CI](https://github.com/ronzach1/MarketplaceVault/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/ronzach1/MarketplaceVault/actions/workflows/ci.yml)
+
+When two marketplaces list the same digital key, both can advertise it as available and try to sell it at once. MarketplaceVault puts both checkout paths behind one encrypted inventory pool. Each reservation claims stock in a single SQLite transaction, so only one checkout can reserve the last key.
+
+Run the local demo to watch a checkout get reserved, fulfilled, and reflected in both marketplaces’ stock counts. Orchard and Harbor are simulated and use synthetic keys.
 
 ![Inventory Manager on Windows showing a shared catalog synchronized to Orchard and Harbor](docs/assets/inventory-manager.jpg)
 
@@ -27,6 +31,22 @@ python3.12 -m venv .venv
 
 The desktop command opens the Inventory Manager. On Windows you can also open [Open Inventory Manager.cmd](windows/Open%20Inventory%20Manager.cmd) after installing the requirements. The [quick-start guide](docs/quickstart.md) walks through a checkout and stock sync.
 
+## Watch a checkout
+
+![Inventory Manager reserving and fulfilling a synthetic Orchard checkout, then syncing both marketplace stock counts](docs/assets/synthetic-checkout.gif)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    csv["Synthetic CSV"] --> vault[("Shared SQLite vault<br/>AES-GCM key storage")]
+    orchard["Orchard checkout"] --> allocator["Transactional allocator"]
+    harbor["Harbor checkout"] --> allocator
+    allocator --> vault
+    vault --> stock["Simulated stock sync"]
+    vault --> snapshot["Verified recovery snapshot"]
+```
+
 ## What the simulation covers
 
 | Workflow | Behavior |
@@ -42,6 +62,7 @@ The desktop command opens the Inventory Manager. On Windows you can also open [O
 
 - [Architecture and data flow](docs/architecture.md)
 - [Security model and recovery boundaries](docs/security.md)
+- [Security policy and vulnerability reporting](SECURITY.md)
 - [Case study on the last available key](docs/case-study.md)
 - [Runtime and test dependencies](docs/dependencies.md)
 
